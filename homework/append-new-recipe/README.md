@@ -1,75 +1,129 @@
-## AppendNewRecipe
+# `appendNewRecipe()`
 
-Napisz funckję, która umożliwi zapisywanie nowych przepisów w pliku recipes.txt. Zwróć false, jeżeli nie uda się zapisać przepisu.
+Napisz funkcję `appendNewRecipe()`, która dopisze nowy przepis na koniec pliku tekstowego.
+Jeśli pliku nie ma, funkcja go utworzy. Jeśli pliku nie da się otworzyć, zwróci `false`.
 
-* Funkjca za 1 argument przyjmuje dane w `std::vector<std::string>`, który zawiera kolejne kroki przepisu.
-* Funckja za 2 argument przyjmuje `std::list<std::string>` zawierającą nazwe składników.
-* Funkjca za 3 argument przyjmuje dane w `std::deque<std::pair<size_t, char>>` zawierające informacje o ilości składnika i jego reprezentacji `g` -> gramy `m` mililirty, `s` -> szklanki.
-  
-```C++
-bool AppendNewRecipe(std::vector<std::string> steps,
-                          const std::list<std::string>& ingredients,
-                          const std::deque<std::pair<size_t, char>>& amount);
+Zadanie dostarcz na gałąź [append-new-recipe](https://github.com/coders-school/stl/tree/append-new-recipe/homework/append-new-recipe).
+
+___
+
+## Jednostki i składniki
+
+Zdefiniuj typ wyliczeniowy z jednostkami:
+
+```cpp
+enum class Unit {
+    Milligram,
+    Gram,
+    Kilogram,
+    Milliliter,
+    Liter,
+    Teaspoon,
+    Spoon,
+    Glass,
+    Piece
+};
 ```
 
-Input:
+Składnik to trzy informacje: ilość (`size_t`), jednostka (`Unit`) i nazwa (`std::string`), dokładnie w tej kolejności.
+Typ nazwij `Ingredient`. Może to być struktura albo `std::tuple`, wybierz sam:
 
-```C++
-std::vector<std::string> steps{"Wsypać do miski 20 gram cukru",
-                                "Dorzucić 1 szklankę mąki",
-                                "Dokładnie wymieszać",
-                                "Nalać 40ml rumu do kieliszka",
-                                "Wypić zawartość kieliszka",
-                                "Zawartość miski wyrzucić do kosza"};
-std::list<std::string> ingredients{"cukru", "mąki", "rumu"};
-std::deque<std::pair<size_t, char>> amount{
-    {20, 'g'},
-    {1, 's'},
-    {40, 'm'}};
+```cpp
+const Ingredient sugar{20, Unit::Gram, "cukru"};
 ```
 
-Oczekiwany format:
+Nazwa składnika jest już w dopełniaczu („cukru”, „mąki”), więc odmieniasz tylko jednostkę:
 
-```note
+| Jednostka | 1 | 2, 3, 4, 22, 23, 24... | 0, 5–21, 25–31... |
+|---|---|---|---|
+| `Milligram` | miligram | miligramy | miligramów |
+| `Gram` | gram | gramy | gramów |
+| `Kilogram` | kilogram | kilogramy | kilogramów |
+| `Milliliter` | mililitr | mililitry | mililitrów |
+| `Liter` | litr | litry | litrów |
+| `Teaspoon` | łyżeczka | łyżeczki | łyżeczek |
+| `Spoon` | łyżka | łyżki | łyżek |
+| `Glass` | szklanka | szklanki | szklanek |
+| `Piece` | sztuka | sztuki | sztuk |
+
+Zasada: dla `1` forma pojedyncza. Jeśli ostatnia cyfra to 2, 3 albo 4, a dwie ostatnie to nie 12, 13 ani 14, druga kolumna. W pozostałych przypadkach trzecia.
+
+___
+
+## Funkcje do napisania
+
+```cpp
+std::string formatIngredient(const Ingredient& ingredient);
+```
+
+Zwraca jeden składnik, np. `20 gramów cukru` albo `1 szklanka mąki`.
+
+```cpp
+std::string formatRecipe(const std::vector<std::string>& steps,
+                         const std::vector<Ingredient>& ingredients);
+```
+
+Zwraca cały przepis w formacie z przykładu niżej. Złóż go za pomocą `std::ostringstream`.
+
+```cpp
+bool appendNewRecipe(const std::string& fileName,
+                     const std::vector<std::string>& steps,
+                     const std::vector<Ingredient>& ingredients);
+```
+
+Dopisuje przepis na koniec pliku `fileName`. Wcześniejsze przepisy w pliku muszą zostać.
+
+___
+
+## Przykład
+
+```cpp
+const std::vector<std::string> steps{
+    "Wsypać do miski 20 gramów cukru",
+    "Dorzucić 1 szklankę mąki",
+    "Dokładnie wymieszać",
+    "Nalać 40 mililitrów rumu do kieliszka",
+    "Wypić zawartość kieliszka",
+    "Zawartość miski wyrzucić do kosza"};
+const std::vector<Ingredient> ingredients{
+    {20, Unit::Gram, "cukru"},
+    {1, Unit::Glass, "mąki"},
+    {40, Unit::Milliliter, "rumu"}};
+
+appendNewRecipe("recipes.txt", steps, ingredients);
+```
+
+Zawartość `recipes.txt`:
+
+```txt
 Składniki:
-20 gram cukru,
-1 szklanka(i) mąki,
-40ml rumu,
+20 gramów cukru
+1 szklanka mąki
+40 mililitrów rumu
 
 Kroki:
-1) Wsypać do miski 20 gram cukru.
+1) Wsypać do miski 20 gramów cukru.
 2) Dorzucić 1 szklankę mąki.
 3) Dokładnie wymieszać.
-4) Nalać 40ml rumu do kieliszka.
+4) Nalać 40 mililitrów rumu do kieliszka.
 5) Wypić zawartość kieliszka.
 6) Zawartość miski wyrzucić do kosza.
-__________________________________
+___________________________________
 ```
 
-Pomocnicze funkcje:
+- Każdy krok kończy się kropką, którą dodaje Twoja funkcja.
+- Kroki są numerowane od 1.
+- Przepis kończy się linią z 35 znakami `_`.
+- Każda linia, także ostatnia, kończy się znakiem `\n`.
 
-```C++
-std::vector<std::string> FormatIngredients(const std::list<std::string>& ingredients,
-                                          const std::deque<std::pair<size_t, char>>& amount);
-```
+___
 
-każdy rekord wektora powinien zawierać gotową sekcje jednego składnika np: `20 gram cukru` lub `1 szklanka(i) mąki`.
+## Dodaj właściwe pliki
 
-```C++
-std::stringstream FormatRecipit(std::vector<std::string> steps,
-                                const std::list<std::string>& ingredients,
-                                const std::deque<std::pair<size_t, char>>& amount);
-```
-
-Oczekujemy gotowego formatu, który można odrazu zapisać.
-
-## Add proper files
-
-Please add proper files. In CMakeLists.txt you can see which files will be compiled.
+W `CMakeLists.txt` możesz zobaczyć, które pliki będą kompilowane:
 
 ```cmake
-add_executable(${PROJECT_NAME} main.cpp AppendNewRecipe.cpp)
-add_executable(${PROJECT_NAME}-ut test.cpp AppendNewRecipe.cpp)
+add_executable(${PROJECT_NAME}-ut test.cpp appendNewRecipe.cpp)
 ```
 
-You need to remember about both cpp and hpp file. Don't forget the header guard in hpp!
+Utwórz `appendNewRecipe.hpp` i `appendNewRecipe.cpp`. Nie zapomnij o header guardzie w pliku `.hpp`.
