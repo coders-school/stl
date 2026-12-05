@@ -19,8 +19,8 @@ std::vector<std::string> steps{"Wsypać do miski 20 gram cukru",
                                 "Dorzucić 1 szklankę mąki",
                                 "Dokładnie wymieszać",
                                 "Nalać 40ml rumu do kieliszka",
-                                "Wypić kieliszek",
-                                "Wysypać zawartość miski"};
+                                "Wypić zawartość kieliszka",
+                                "Zawartość miski wyrzucić do kosza"};
 std::list<std::string> ingredients{"cukru", "mąki", "rumu"};
 std::deque<std::pair<size_t, char>> amount{
     {20, 'g'},
@@ -41,8 +41,8 @@ Kroki:
 2) Dorzucić 1 szklankę mąki.
 3) Dokładnie wymieszać.
 4) Nalać 40ml rumu do kieliszka.
-5) Wypić kieliszek.
-6) Wysypać zawartość miski.
+5) Wypić zawartość kieliszka.
+6) Zawartość miski wyrzucić do kosza.
 __________________________________
 ```
 

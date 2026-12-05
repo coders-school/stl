@@ -18,7 +18,7 @@ constexpr const char kExpected[] =
     "\n40 mililitrow rumu,\n\nKroki:\n1) Wsypac do miski"
     " 20 gram cukru.\n2) Dorzucic 1 szklanke maki.\n3)"
     " Dokladnie wymieszac.\n4) Nalac 40ml rumu do kieliszka.\n"
-    "5) Wypic kieliszek.\n6) Wysypac zawartosc miski."
+    "5) Wypic zawartosc kieliszka.\n6) Zawartosc miski wyrzucic do kosza."
     "\n___________________________________\n";
 
 constexpr const char kFileName[] = "recipes.txt";
@@ -51,8 +51,8 @@ TEST_F(Test, ShouldFormatWholeRecipe) {
                                    "Dorzucic 1 szklanke maki",
                                    "Dokladnie wymieszac",
                                    "Nalac 40ml rumu do kieliszka",
-                                   "Wypic kieliszek",
-                                   "Wysypac zawartosc miski"};
+                                   "Wypic zawartosc kieliszka",
+                                   "Zawartosc miski wyrzucic do kosza"};
     std::list<std::string> ingredients{"cukru", "maki", "rumu"};
     std::deque<std::pair<size_t, char>> amount{
         {20, 'g'},
@@ -67,8 +67,8 @@ TEST_F(Test, ShouldWriteFile) {
                                    "Dorzucic 1 szklanke maki",
                                    "Dokladnie wymieszac",
                                    "Nalac 40ml rumu do kieliszka",
-                                   "Wypic kieliszek",
-                                   "Wysypac zawartosc miski"};
+                                   "Wypic zawartosc kieliszka",
+                                   "Zawartosc miski wyrzucic do kosza"};
     std::list<std::string> ingredients{"cukru", "maki", "rumu"};
     std::deque<std::pair<size_t, char>> amount{
         {20, 'g'},
@@ -96,8 +96,8 @@ TEST_F(Test, ShouldAppendNewRecipit) {
                                    "Dorzucic 1 szklanke maki",
                                    "Dokladnie wymieszac",
                                    "Nalac 40ml rumu do kieliszka",
-                                   "Wypic kieliszek",
-                                   "Wysypac zawartosc miski"};
+                                   "Wypic zawartosc kieliszka",
+                                   "Zawartosc miski wyrzucic do kosza"};
     std::list<std::string> ingredients{"cukru", "maki", "rumu"};
     std::deque<std::pair<size_t, char>> amount{
         {20, 'g'},
