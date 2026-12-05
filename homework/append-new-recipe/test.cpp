@@ -1,4 +1,4 @@
-#include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <string>
@@ -9,6 +9,8 @@
 
 namespace {
 const std::string kSeparator = "___________________________________\n";
+
+const std::string kTitle = "Napraniec";
 
 const std::vector<std::string> kSteps{
     "Wsypać do miski 20 gramów cukru",
@@ -24,6 +26,8 @@ const std::vector<Ingredient> kIngredients{
     {40, Unit::Milliliter, "rumu"}};
 
 const std::string kExpected =
+    "Napraniec\n"
+    "\n"
     "Składniki:\n"
     "20 gramów cukru\n"
     "1 szklanka mąki\n"
@@ -38,18 +42,18 @@ const std::string kExpected =
     "6) Zawartość miski wyrzucić do kosza.\n" +
     kSeparator;
 
-std::string readFile(const std::string& fileName) {
-    std::ifstream file(fileName);
-    return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+std::string readFile(const std::filesystem::path& file) {
+    std::ifstream stream(file);
+    return {std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>()};
 }
 }  // namespace
 
 class appendNewRecipeTests : public testing::Test {
 protected:
-    const std::string fileName = "recipes.txt";
+    const std::filesystem::path file = "recipes.txt";
 
-    void SetUp() override { std::remove(fileName.c_str()); }
-    void TearDown() override { std::remove(fileName.c_str()); }
+    void SetUp() override { std::filesystem::remove(file); }
+    void TearDown() override { std::filesystem::remove(file); }
 };
 
 TEST_F(appendNewRecipeTests, ShouldFormatEveryUnit) {
@@ -94,34 +98,34 @@ TEST_F(appendNewRecipeTests, ShouldFollowPolishPluralRules) {
 }
 
 TEST_F(appendNewRecipeTests, ShouldFormatWholeRecipe) {
-    EXPECT_EQ(formatRecipe(kSteps, kIngredients), kExpected);
+    EXPECT_EQ(formatRecipe(kTitle, kSteps, kIngredients), kExpected);
 }
 
 TEST_F(appendNewRecipeTests, ShouldNumberStepsAboveNine) {
     const std::vector<std::string> steps{"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"};
-    const std::string recipe = formatRecipe(steps, {{2, Unit::Piece, "jajek"}});
+    const std::string recipe = formatRecipe("Jajecznica", steps, {{2, Unit::Piece, "jajek"}});
 
     EXPECT_NE(recipe.find("\n9) i.\n10) j.\n11) k.\n"), std::string::npos);
 }
 
 TEST_F(appendNewRecipeTests, ShouldFormatEmptyRecipe) {
-    EXPECT_EQ(formatRecipe({}, {}), "Składniki:\n\nKroki:\n" + kSeparator);
+    EXPECT_EQ(formatRecipe("Woda", {}, {}), "Woda\n\nSkładniki:\n\nKroki:\n" + kSeparator);
 }
 
 TEST_F(appendNewRecipeTests, ShouldCreateFileAndReturnTrue) {
-    EXPECT_TRUE(appendNewRecipe(fileName, kSteps, kIngredients));
-    EXPECT_EQ(readFile(fileName), kExpected);
+    EXPECT_TRUE(appendNewRecipe(file, kTitle, kSteps, kIngredients));
+    EXPECT_EQ(readFile(file), kExpected);
 }
 
 TEST_F(appendNewRecipeTests, ShouldAppendToExistingFile) {
-    std::ofstream(fileName) << "Stary przepis\n";
+    std::ofstream(file) << "Stary przepis\n";
 
-    ASSERT_TRUE(appendNewRecipe(fileName, kSteps, kIngredients));
-    ASSERT_TRUE(appendNewRecipe(fileName, kSteps, kIngredients));
+    ASSERT_TRUE(appendNewRecipe(file, kTitle, kSteps, kIngredients));
+    ASSERT_TRUE(appendNewRecipe(file, kTitle, kSteps, kIngredients));
 
-    EXPECT_EQ(readFile(fileName), "Stary przepis\n" + kExpected + kExpected);
+    EXPECT_EQ(readFile(file), "Stary przepis\n" + kExpected + kExpected);
 }
 
 TEST_F(appendNewRecipeTests, ShouldReturnFalseWhenFileCannotBeOpened) {
-    EXPECT_FALSE(appendNewRecipe("no-such-directory/recipes.txt", kSteps, kIngredients));
+    EXPECT_FALSE(appendNewRecipe("no-such-directory/recipes.txt", kTitle, kSteps, kIngredients));
 }

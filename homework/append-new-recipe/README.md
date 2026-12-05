@@ -1,6 +1,7 @@
 # `appendNewRecipe()`
 
 Napisz funkcję `appendNewRecipe()`, która dopisze nowy przepis na koniec pliku tekstowego.
+Przepis ma nazwę, listę składników i listę kroków.
 Jeśli pliku nie ma, funkcja go utworzy. Jeśli pliku nie da się otworzyć, zwróci `false`.
 
 Zadanie dostarcz na gałąź [append-new-recipe](https://github.com/coders-school/stl/tree/append-new-recipe/homework/append-new-recipe).
@@ -56,22 +57,25 @@ ___
 std::string formatIngredient(const Ingredient& ingredient);
 ```
 
-Zwraca jeden składnik, np. `20 gramów cukru` albo `1 szklanka mąki`.
+Zwraca jeden składnik jako tekst, np. `20 gramów cukru` albo `1 szklanka mąki`.
 
 ```cpp
-std::string formatRecipe(const std::vector<std::string>& steps,
+std::string formatRecipe(const std::string& title,
+                         const std::vector<std::string>& steps,
                          const std::vector<Ingredient>& ingredients);
 ```
 
 Zwraca cały przepis w formacie z przykładu niżej. Złóż go za pomocą `std::ostringstream`.
 
 ```cpp
-bool appendNewRecipe(const std::string& fileName,
+bool appendNewRecipe(const std::filesystem::path& file,
+                     const std::string& title,
                      const std::vector<std::string>& steps,
                      const std::vector<Ingredient>& ingredients);
 ```
 
-Dopisuje przepis na koniec pliku `fileName`. Wcześniejsze przepisy w pliku muszą zostać.
+Dopisuje przepis na koniec pliku `file`. Wcześniejsze przepisy w pliku muszą zostać.
+Ścieżkę przyjmij jako `std::filesystem::path` z nagłówka `<filesystem>`. Możesz ją podać jako zwykły napis, np. `"recipes.txt"`.
 
 ___
 
@@ -90,12 +94,14 @@ const std::vector<Ingredient> ingredients{
     {1, Unit::Glass, "mąki"},
     {40, Unit::Milliliter, "rumu"}};
 
-appendNewRecipe("recipes.txt", steps, ingredients);
+appendNewRecipe("recipes.txt", "Napraniec", steps, ingredients);
 ```
 
 Zawartość `recipes.txt`:
 
 ```txt
+Napraniec
+
 Składniki:
 20 gramów cukru
 1 szklanka mąki
@@ -111,6 +117,7 @@ Kroki:
 ___________________________________
 ```
 
+- Przepis zaczyna się od nazwy i pustej linii.
 - Każdy krok kończy się kropką, którą dodaje Twoja funkcja.
 - Kroki są numerowane od 1.
 - Przepis kończy się linią z 35 znakami `_`.
